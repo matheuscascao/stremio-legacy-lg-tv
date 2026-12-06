@@ -100,8 +100,31 @@
   (function whenBootstrapped() { // jQuery's ready fires before Angular's, so wait for the injector
     if (!angular.element(document.body).injector()) return setTimeout(whenBootstrapped, 100);
     root().$on('$stateChangeSuccess', onRoute);
+    root().$on('$stateChangeSuccess', autoLogin);
     onRoute(); // the first page loaded before we were listening
+    autoLogin();
   })();
+
+  // --- Logged out: log back in with the account build.sh baked into tv-login.js from
+  // ~/.config/stremio-tv-login.json. A logged-out start opens an empty Home and a logout opens the login
+  // page, so check at startup and on every page change. Retries while still logged out: right after
+  // power-on the TV may not be online yet.
+  var loginTries = 0;
+  var loginRetry = null;
+  function loggedIn() { var key = localStorage.getItem('authKey'); return !!key && key !== 'null'; }
+  function autoLogin() {
+    clearTimeout(loginRetry);
+    if (!window.__tvLogin || loggedIn() || loginTries >= 10) return;
+    loginTries++;
+    apply(root(), function () {
+      injector().get('API').login(window.__tvLogin).then(function () { // what the login page's button calls
+        loginTries = 0;
+        if (state().current.name === 'intro') state().go('board');
+      }, function () {});
+    });
+    loginRetry = setTimeout(autoLogin, 15000);
+  }
+  window.__tv.autoLogin = autoLogin;
 
   // Content sections are straightOnly, so Up/Left at their edge found nothing; fall back to the bars
   document.addEventListener('sn:navigatefailed', function (e) {

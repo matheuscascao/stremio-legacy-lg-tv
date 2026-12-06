@@ -114,6 +114,16 @@ Real-Debrid, TorBox, AllDebrid or Premiumize: streams play straight on the TV (t
 reaches all four over HTTPS). Setup from the Mac browser: `torrentio.strem.fun/configure` →
 add the debrid key → install. It syncs to the TV.
 
+## Login
+
+The app logs itself in with the Stremio account in `~/.config/stremio-tv-login.json`
+(`{"email": "...", "password": "..."}`, readable only by your Mac user). Whenever it finds itself
+logged out (after a logout, or opening logged out), it logs back in within a few seconds, retrying
+every 15 s while the TV comes online (10 tries per app start). `build.sh` copies the file into the
+app as `tv-login.js`, so after changing the account or password: edit the file, `./build.sh`, reinstall.
+The password ends up inside the `.ipk` and the app on the TV; neither goes to GitHub (`*.ipk`, `dist/`
+are ignored). No file at build time: no auto-login.
+
 ## If the app disappears from the TV
 
 LG removes Developer Mode apps when the dev session expires (1000 h ≈ 41 days). The Mac
@@ -137,8 +147,9 @@ If the TV's Developer Mode app shows it's off / expired, `restore-tv.sh` can't c
 - `renew-devmode.sh` resets the dev session to 1000 h (talks to LG's server only; the TV can
   be off). A crontab job runs it **every Monday 12:00** (skipped if the Mac is asleep then;
   the next week catches up). Log: `~/Library/Logs/lg-devmode-renew.log`. Remove: `crontab -e`.
-- Secrets live outside this folder: `~/.config/lg-devmode-token` (dev session) and
-  `~/.config/stremio-tv-session.json` (TV login), both readable only by your Mac user.
+- Secrets live outside this folder: `~/.config/lg-devmode-token` (dev session),
+  `~/.config/stremio-tv-session.json` (TV login session) and `~/.config/stremio-tv-login.json`
+  (account for auto-login), all readable only by your Mac user.
 
 ## Rebuilding the app
 
@@ -153,7 +164,7 @@ ares-install -d tv com.matheus.stremio_1.0.0_all.ipk
 | `vendor/shell-v4.4/` | Saved copy of Stremio's v4 web UI (`app.strem.io/shell-v4.4`): HTML, JS, CSS, images, fonts |
 | `build.sh` | Transpiles JS to ES5 (Babel → Chrome 38), adds polyfills, patches, bundles assets, packages the `.ipk` |
 | `patch.js` | JS fixes (hls.js worker, audio tracks), HTML (focusable menus/player, grid→filter navigation), CSS (variables, grid, gap, prefixes, hover → focus) |
-| `tv.js` | Runtime remote support: page focus, dropdown lists, player controls/menus, Back key, top bar/side menu; finds the Mac's server again after its IP changes |
+| `tv.js` | Runtime remote support: page focus, dropdown lists, player controls/menus, Back key, top bar/side menu; finds the Mac's server again after its IP changes; logs back in when logged out |
 | `tv.css` | Focus rings, dropdown list, player menu sizes, calendar |
 | `app/` | TV app manifest (Back key handled by the app) and icon |
 | `com.matheus.stremio_1.0.0_all.ipk` | The built app, ready to install |

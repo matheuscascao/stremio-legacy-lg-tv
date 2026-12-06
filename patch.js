@@ -27,7 +27,7 @@ const swap = (re, to) => {
   html = html.replace(re, to);
 };
 swap(/<link[^>]*href="blob\.css[^"]*"[^>]*>/, ['blob.css', 'tv.css'].map(f => `<link rel="stylesheet" href="${f}">`).join(''));
-swap(/<script src="blob\.js[^"]*"><\/script>/, ['polyfill.js', 'blob.js', 'tv.js'].map(f => `<script src="${f}"></script>`).join(''));
+swap(/<script src="blob\.js[^"]*"><\/script>/, ['polyfill.js', 'blob.js', 'tv-login.js', 'tv.js'].map(f => `<script src="${f}"></script>`).join(''));
 // the account button and its menu entries had no tabindex, so the remote could never focus them
 swap(/class="user-menu"/, 'tabindex="-1" class="user-menu"');
 const a = html.indexOf('<div id="user-panel"');

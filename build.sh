@@ -25,4 +25,7 @@ npx babel "$UP/blob.js" --no-babelrc --config-file ./babel.config.json --out-fil
 node patch.js "$UP" "$OUT"
 cp -R "$UP/images" "$UP/fonts" "$OUT/"
 cp app/appinfo.json app/icon.png tv.js tv.css "$OUT/"
+# the account tv.js logs back in with when the app is logged out; kept outside the repo (README "Login")
+LOGIN=~/.config/stremio-tv-login.json
+if [ -f "$LOGIN" ]; then printf 'window.__tvLogin = %s;\n' "$(cat "$LOGIN")" > "$OUT/tv-login.js"; else : > "$OUT/tv-login.js"; fi
 ares-package -n "$OUT" -o .
